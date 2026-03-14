@@ -1,0 +1,5 @@
+Plato: Pizza Margarita - Precio: $12 - Fecha: 13/3/2026, 6:22:21 p. m.
+Plato: Ensalada César - Precio: $8 - Fecha: 13/3/2026, 6:23:41 p. m.
+Plato: Pizza Margarita - Precio: $12 - Fecha: 13/3/2026, 6:23:55 p. m.
+Plato: Pizza Margarita - Precio: $12 - Fecha: 13/3/2026, 6:27:59 p. m.
+Plato: Pizza Margarita - Precio: $12 - Fecha: 13/3/2026, 6:32:47 p. m.

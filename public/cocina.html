@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Panel de Cocina</title>
+    <style>
+        body { font-family: sans-serif; background: #2d3436; color: white; padding: 20px; text-align: center; }
+        .ticket { background: #dfe6e9; color: #2d3436; padding: 20px; margin: 20px auto; border-radius: 8px; width: 80%; border-left: 10px solid #f1c40f; white-space: pre-wrap; text-align: left; font-family: monospace; }
+        button { padding: 12px 20px; cursor: pointer; border-radius: 5px; border: none; font-weight: bold; margin: 5px; }
+        .btn-update { background: #0984e3; color: white; }
+        .btn-delete { background: #d63031; color: white; }
+    </style>
+</head>
+<body>
+    <h1>👨‍🍳 Pedidos en la Nube</h1>
+    <button class="btn-update" onclick="cargarPedidos()">🔄 Actualizar</button>
+    <button class="btn-delete" onclick="limpiarPedidos()">🗑️ Limpiar Todo</button>
+    <div id="lista-pedidos"></div>
+
+    <script>
+        const claveDelChef = prompt("Introduce la clave del Chef:");
+
+        function cargarPedidos() {
+            fetch(`/api/pedidos?clave=${claveDelChef}`)
+                .then(res => res.json())
+                .then(data => {
+                    document.getElementById('lista-pedidos').innerHTML = `<div class="ticket">${data.pedidos || "Sin pedidos pendientes."}</div>`;
+                })
+                .catch(() => alert("Error: Clave incorrecta"));
+        }
+
+        function limpiarPedidos() {
+            if (confirm("¿Borrar todos los pedidos de Supabase?")) {
+                fetch(`/api/pedidos?clave=${claveDelChef}`, { method: 'DELETE' })
+                    .then(res => res.json())
+                    .then(data => {
+                        alert(data.mensaje);
+                        cargarPedidos();
+                    });
+            }
+        }
+        cargarPedidos();
+    </script>
+</body>
+</html>

@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Mi Restaurante Node</title>
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; background: #f4f4f4; text-align: center; padding: 20px; }
+        .container { display: flex; justify-content: center; gap: 20px; flex-wrap: wrap; }
+        .card { background: white; padding: 15px; border-radius: 10px; box-shadow: 0 4px 8px rgba(0,0,0,0.1); width: 220px; }
+        .card img { width: 100%; border-radius: 5px; height: 150px; object-fit: cover; }
+        button { background: #ff4757; color: white; border: none; padding: 10px; border-radius: 5px; cursor: pointer; width: 100%; margin-top: 10px; font-weight: bold; }
+        button:hover { background: #e84118; }
+    </style>
+</head>
+<body>
+    <h1>🍕 Menú Digital (Supabase)</h1>
+    <div class="container" id="menu-container"></div>
+
+    <script>
+        // Cargar Menú
+        fetch('/api/menu')
+            .then(res => res.json())
+            .then(data => {
+                const container = document.getElementById('menu-container');
+                data.forEach(plato => {
+                    container.innerHTML += `
+                        <div class="card">
+                            <img src="${plato.img}">
+                            <h3>${plato.nombre}</h3>
+                            <p>$${plato.precio}</p>
+                            <button onclick="hacerPedido('${plato.nombre}', ${plato.precio})">Pedir ahora</button>
+                        </div>`;
+                });
+            });
+
+        // Función corregida para evitar el "undefined"
+        function hacerPedido(nombre, precio) {
+            fetch('/api/pedido', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ nombre, precio })
+            })
+            .then(res => res.json())
+            .then(data => alert(data.mensaje))
+            .catch(err => alert("Error al conectar"));
+        }
+    </script>
+</body>
+</html>
