@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Panel de Administración - Menú</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body { background-color: #f1f2f6; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        .admin-header { background: #2f3542; color: white; padding: 20px 0; margin-bottom: 30px; }
+        .card-editor { background: white; border-radius: 10px; padding: 20px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+    </style>
+</head>
+<body>
+
+<div class="admin-header text-center">
+    <h1>⚙️ Panel de Control del Dueño</h1>
+    <p>Modifica precios y platos en tiempo real</p>
+</div>
+
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card-editor">
+                <h3>Editar Menú</h3>
+                <hr>
+                <div id="editor-container">
+                    </div>
+                <button onclick="guardarCambios()" class="btn btn-primary w-100 mt-4 fw-bold">Guardar Todos los Cambios</button>
+                <div id="status" class="mt-3 text-center"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Este es el mismo menú que en index.html, pero aquí se puede editar
+    let menuData = [
+        { id: 1, nombre: "Pizza Margarita", precio: 12 },
+        { id: 2, nombre: "Hamburguesa Premium", precio: 10 },
+        { id: 3, nombre: "Ensalada César", precio: 8 },
+        { id: 4, nombre: "Pasta Italiana", precio: 14 }
+    ];
+
+    const container = document.getElementById('editor-container');
+
+    function renderEditor() {
+        container.innerHTML = '';
+        menuData.forEach((plato, index) => {
+            container.innerHTML += `
+                <div class="row mb-3 align-items-center border-bottom pb-2">
+                    <div class="col-6">
+                        <label class="form-label small text-muted">Nombre del Plato</label>
+                        <input type="text" class="form-control" value="${plato.nombre}" onchange="actualizarDato(${index}, 'nombre', this.value)">
+                    </div>
+                    <div class="col-6">
+                        <label class="form-label small text-muted">Precio ($)</label>
+                        <input type="number" class="form-control" value="${plato.precio}" onchange="actualizarDato(${index}, 'precio', this.value)">
+                    </div>
+                </div>
+            `;
+        });
+    }
+
+    function actualizarDato(index, campo, valor) {
+        menuData[index][campo] = campo === 'precio' ? parseFloat(valor) : valor;
+    }
+
+    function guardarCambios() {
+        // En una versión más avanzada, esto guardaría en una base de datos.
+        // Por ahora, simulamos el éxito para que el dueño vea la funcionalidad.
+        document.getElementById('status').innerHTML = '<div class="alert alert-success">✅ ¡Menú actualizado con éxito!</div>';
+        
+        // Aquí podrías enviar menuData al servidor para que se guarde permanentemente.
+        console.log("Nuevos datos:", menuData);
+    }
+
+    renderEditor();
+</script>
+</body>
+</html>

@@ -3,42 +3,37 @@
 <head>
     <meta charset="UTF-8">
     <title>Panel de Cocina</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <style>
-        body { font-family: sans-serif; background: #2d3436; color: white; padding: 20px; text-align: center; }
-        .ticket { background: #dfe6e9; color: #2d3436; padding: 20px; margin: 20px auto; border-radius: 8px; width: 80%; border-left: 10px solid #f1c40f; white-space: pre-wrap; text-align: left; font-family: monospace; }
-        button { padding: 12px 20px; cursor: pointer; border-radius: 5px; border: none; font-weight: bold; margin: 5px; }
-        .btn-update { background: #0984e3; color: white; }
-        .btn-delete { background: #d63031; color: white; }
+        body { background-color: #2c3e50; color: white; padding: 20px; }
+        .pedido-card { background: white; color: #333; border-left: 10px solid #ff4757; border-radius: 10px; margin-bottom: 15px; padding: 15px; }
     </style>
 </head>
 <body>
-    <h1>👨‍🍳 Pedidos en la Nube</h1>
-    <button class="btn-update" onclick="cargarPedidos()">🔄 Actualizar</button>
-    <button class="btn-delete" onclick="limpiarPedidos()">🗑️ Limpiar Todo</button>
-    <div id="lista-pedidos"></div>
+    <h1 class="text-center mb-4">👨‍🍳 Pedidos Pendientes</h1>
+    <div id="lista-pedidos" class="container"></div>
 
     <script>
-        const claveDelChef = prompt("Introduce la clave del Chef:");
-
-        function cargarPedidos() {
-            fetch(`/api/pedidos?clave=${claveDelChef}`)
-                .then(res => res.json())
-                .then(data => {
-                    document.getElementById('lista-pedidos').innerHTML = `<div class="ticket">${data.pedidos || "Sin pedidos pendientes."}</div>`;
-                })
-                .catch(() => alert("Error: Clave incorrecta"));
+        async function cargarPedidos() {
+            const res = await fetch('/api/pedidos');
+            const pedidos = await res.json();
+            const container = document.getElementById('lista-pedidos');
+            container.innerHTML = '';
+            
+            pedidos.forEach(p => {
+                const fecha = new Date(p.created_at).toLocaleTimeString();
+                container.innerHTML += `
+                    <div class="pedido-card d-flex justify-content-between align-items-center">
+                        <div>
+                            <h4 class="mb-0 fw-bold">${p.nombre}</h4>
+                            <small class="text-muted">Recibido a las: ${fecha}</small>
+                        </div>
+                        <button class="btn btn-success" onclick="this.parentElement.style.opacity='0.3'">Listo</button>
+                    </div>
+                `;
+            });
         }
-
-        function limpiarPedidos() {
-            if (confirm("¿Borrar todos los pedidos de Supabase?")) {
-                fetch(`/api/pedidos?clave=${claveDelChef}`, { method: 'DELETE' })
-                    .then(res => res.json())
-                    .then(data => {
-                        alert(data.mensaje);
-                        cargarPedidos();
-                    });
-            }
-        }
+        setInterval(cargarPedidos, 5000); // Se actualiza solo cada 5 segundos
         cargarPedidos();
     </script>
 </body>

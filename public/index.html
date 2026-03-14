@@ -2,48 +2,264 @@
 <html lang="es">
 <head>
     <meta charset="UTF-8">
-    <title>Mi Restaurante Node</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Marlon's Kitchen - Pedidos Online</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
     <style>
-        body { font-family: 'Segoe UI', sans-serif; background: #f4f4f4; text-align: center; padding: 20px; }
-        .container { display: flex; justify-content: center; gap: 20px; flex-wrap: wrap; }
-        .card { background: white; padding: 15px; border-radius: 10px; box-shadow: 0 4px 8px rgba(0,0,0,0.1); width: 220px; }
-        .card img { width: 100%; border-radius: 5px; height: 150px; object-fit: cover; }
-        button { background: #ff4757; color: white; border: none; padding: 10px; border-radius: 5px; cursor: pointer; width: 100%; margin-top: 10px; font-weight: bold; }
-        button:hover { background: #e84118; }
+        :root { --primary: #ff4757; --dark: #1e272e; }
+        body { font-family: 'Outfit', sans-serif; background-color: #f8f9fa; padding-bottom: 120px; }
+        
+        .hero { background: linear-gradient(rgba(0,0,0,0.4), rgba(0,0,0,0.6)), url('https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=1200'); 
+                height: 200px; background-size: cover; background-position: center; color: white; display: flex; 
+                flex-direction: column; align-items: center; justify-content: center; text-align: center; border-radius: 0 0 40px 40px; }
+        
+        .category-scroll { display: flex; overflow-x: auto; padding: 20px 0; gap: 10px; scrollbar-width: none; }
+        .category-scroll::-webkit-scrollbar { display: none; }
+        .category-item { background: white; padding: 10px 20px; border-radius: 50px; font-weight: 600; cursor: pointer; box-shadow: 0 4px 10px rgba(0,0,0,0.05); white-space: nowrap; }
+        .category-active { background: var(--primary); color: white; }
+        
+        .card { border: none; border-radius: 25px; box-shadow: 0 10px 30px rgba(0,0,0,0.05); height: 100%; overflow: hidden; transition: 0.3s; }
+        .card:active { transform: scale(0.98); }
+        .card-img-top { height: 160px; object-fit: cover; }
+        .btn-add { background: var(--dark); color: white; border: none; border-radius: 15px; width: 100%; padding: 10px; font-weight: 600; font-size: 0.9rem; }
+        
+        .cart-float { position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%); width: 92%; max-width: 480px; 
+                      background: var(--dark); color: white; padding: 15px 25px; border-radius: 25px; display: flex; 
+                      justify-content: space-between; align-items: center; z-index: 1000; visibility: hidden; opacity: 0; transition: 0.4s; cursor: pointer; }
+        .cart-active { visibility: visible; opacity: 1; bottom: 40px; }
+
+        .modal-content { border-radius: 30px; border: none; position: relative; }
+        .btn-close-modal { position: absolute; top: 15px; right: 15px; background: #f1f2f6; border: none; border-radius: 50%; width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; font-weight: bold; color: #1e272e; z-index: 10; cursor: pointer; }
+        
+        .cart-item-list { background: #fdfdfd; border-radius: 15px; padding: 10px; margin-bottom: 15px; border: 1px solid #eee; }
+        .item-row { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid #f1f1f1; }
+        .item-row:last-child { border-bottom: none; }
+        
+        .total-container { display: flex; justify-content: space-between; align-items: center; padding: 15px; background: #fff; border-radius: 15px; margin-bottom: 20px; border: 2px dashed #eee; }
+
+        .qty-controls { display: flex; align-items: center; gap: 8px; background: #f1f2f6; border-radius: 10px; padding: 4px 8px; }
+        .btn-qty { border: none; background: white; border-radius: 5px; width: 24px; height: 24px; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 14px; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+        .btn-del { border: none; background: #ffeef0; color: #ff4757; border-radius: 8px; padding: 4px 8px; font-weight: bold; margin-left: 10px; }
     </style>
 </head>
 <body>
-    <h1>🍕 Menú Digital (Supabase)</h1>
-    <div class="container" id="menu-container"></div>
 
-    <script>
-        // Cargar Menú
-        fetch('/api/menu')
-            .then(res => res.json())
-            .then(data => {
-                const container = document.getElementById('menu-container');
-                data.forEach(plato => {
-                    container.innerHTML += `
-                        <div class="card">
-                            <img src="${plato.img}">
-                            <h3>${plato.nombre}</h3>
-                            <p>$${plato.precio}</p>
-                            <button onclick="hacerPedido('${plato.nombre}', ${plato.precio})">Pedir ahora</button>
-                        </div>`;
-                });
-            });
+<div class="hero">
+    <h1 class="fw-bold">Marlon's Kitchen</h1>
+    <p class="opacity-75">Sabor gourmet en tu mesa</p>
+</div>
 
-        // Función corregida para evitar el "undefined"
-        function hacerPedido(nombre, precio) {
-            fetch('/api/pedido', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ nombre, precio })
-            })
-            .then(res => res.json())
-            .then(data => alert(data.mensaje))
-            .catch(err => alert("Error al conectar"));
+<div class="container mt-2">
+    <div class="category-scroll">
+        <div class="category-item category-active" onclick="filtrar('todos')">👨‍🍳 Todos</div>
+        <div class="category-item" onclick="filtrar('Platos')">🍔 Platos</div>
+        <div class="category-item" onclick="filtrar('Pizzas')">🍕 Pizzas</div>
+        <div class="category-item" onclick="filtrar('Bebidas')">🥤 Bebidas</div>
+    </div>
+    <div class="row g-3" id="menu-container"></div>
+</div>
+
+<div id="cart-bar" class="cart-float" onclick="abrirModal()">
+    <div><span id="cart-count" class="badge bg-danger rounded-pill me-2">0</span><span>Ver mi pedido</span></div>
+    <span id="cart-total-bar" class="fw-bold">S/ 0.00</span>
+</div>
+
+<div class="modal fade" id="checkoutModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content p-4 shadow-lg">
+            <button class="btn-close-modal" data-bs-dismiss="modal">✕</button>
+            <h4 class="fw-bold text-center mb-4">Tu Pedido</h4>
+            
+            <div id="lista-carrito" class="cart-item-list"></div>
+
+            <div class="total-container">
+                <span class="fw-bold text-uppercase" style="letter-spacing: 1px;">Total a pagar:</span>
+                <span id="cart-total-modal" class="fw-bold text-danger fs-5">S/ 0.00</span>
+            </div>
+
+            <div class="mb-4">
+                <input type="text" id="cliente-nombre" class="form-control mb-3" placeholder="Tu nombre" style="border-radius: 12px; padding: 12px;">
+                <input type="text" id="cliente-direccion" class="form-control mb-3" placeholder="Dirección exacta" style="border-radius: 12px; padding: 12px;">
+                <select id="metodo-pago" class="form-select mb-3" style="border-radius: 12px; padding: 12px;">
+                    <option value="Yape/Plin">Yape o Plin</option>
+                    <option value="Efectivo">Efectivo</option>
+                </select>
+            </div>
+            
+            <button onclick="enviarPedidoFinal()" class="btn btn-success w-100 py-3 fw-bold" style="border-radius: 15px; font-size: 1.1rem;">Confirmar en WhatsApp 🚀</button>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+<script>
+    const menu = [
+        { id: 1, cat: "Pizzas", nombre: "Pizza Margarita Pro", precio: 35.00, img: "https://images.unsplash.com/photo-1594007654729-407eedc4be65?w=600" },
+        { id: 2, cat: "Platos", nombre: "Burger Volcán XL", precio: 28.00, img: "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=600" },
+        { id: 3, cat: "Platos", nombre: "Lomo Saltado Premium", precio: 42.00, img: "https://i.pinimg.com/736x/37/c9/be/37c9be5b358be1369b14c560a5c71b5d.jpg" },
+        { id: 4, cat: "Pizzas", nombre: "Pizza Pepperoni Party", precio: 38.00, img: "https://images.unsplash.com/photo-1534308983496-4fabb1a015ee?w=600" },
+        { id: 5, cat: "Bebidas", nombre: "Chicha Morada (Jarra)", precio: 15.00, img: "https://i.pinimg.com/736x/c6/f9/76/c6f976c48b522ae7ddf856269a35bc47.jpg" },
+        { id: 6, cat: "Bebidas", nombre: "Limonada Hierbabuena", precio: 12.00, img: "https://images.unsplash.com/photo-1513558161293-cdaf765ed2fd?w=600" }
+    ];
+
+    let carrito = [];
+    const modalCheckout = new bootstrap.Modal(document.getElementById('checkoutModal'));
+
+    function filtrar(cat) {
+        document.querySelectorAll('.category-item').forEach(el => el.classList.remove('category-active'));
+        if(event) event.target.classList.add('category-active');
+        renderMenu(cat);
+    }
+
+    function renderMenu(cat = 'todos') {
+        const container = document.getElementById('menu-container');
+        container.innerHTML = '';
+        const items = cat === 'todos' ? menu : menu.filter(p => p.cat === cat);
+        items.forEach(p => {
+            container.innerHTML += `
+                <div class="col-6 col-md-4">
+                    <div class="card shadow-sm">
+                        <img src="${p.img}" class="card-img-top">
+                        <div class="card-body p-3">
+                            <h6 class="fw-bold mb-1" style="font-size:0.85rem">${p.nombre}</h6>
+                            <p class="text-danger fw-bold mb-2">S/ ${p.precio.toFixed(2)}</p>
+                            <button onclick="agregarAlCarrito(${p.id})" class="btn-add">Añadir +</button>
+                        </div>
+                    </div>
+                </div>`;
+        });
+    }
+
+    function agregarAlCarrito(id) {
+        const index = carrito.findIndex(item => item.id === id);
+        if (index !== -1) {
+            carrito[index].cantidad++;
+        } else {
+            const producto = menu.find(p => p.id === id);
+            carrito.push({...producto, cantidad: 1});
         }
-    </script>
+        actualizarCarritoUI();
+    }
+
+    function cambiarCantidad(id, delta) {
+        const index = carrito.findIndex(item => item.id === id);
+        if (index !== -1) {
+            carrito[index].cantidad += delta;
+            if (carrito[index].cantidad <= 0) eliminarDelCarrito(id);
+        }
+        actualizarCarritoUI();
+        actualizarListaModal();
+        if (carrito.length === 0) modalCheckout.hide();
+    }
+
+    function eliminarDelCarrito(id) {
+        carrito = carrito.filter(item => item.id !== id);
+        actualizarCarritoUI();
+        actualizarListaModal();
+        if (carrito.length === 0) modalCheckout.hide();
+    }
+
+    function actualizarCarritoUI() {
+        const bar = document.getElementById('cart-bar');
+        const count = carrito.reduce((sum, item) => sum + item.cantidad, 0);
+        const total = carrito.reduce((sum, i) => sum + (i.precio * i.cantidad), 0);
+        
+        if(count > 0) {
+            bar.classList.add('cart-active');
+            document.getElementById('cart-count').innerText = count;
+            document.getElementById('cart-total-bar').innerText = `S/ ${total.toFixed(2)}`;
+            document.getElementById('cart-total-modal').innerText = `S/ ${total.toFixed(2)}`;
+        } else {
+            bar.classList.remove('cart-active');
+        }
+    }
+
+    function actualizarListaModal() {
+        const lista = document.getElementById('lista-carrito');
+        lista.innerHTML = "";
+        carrito.forEach(item => {
+            // CÁLCULO DE SUB-TOTAL POR CADA PRODUCTO
+            const subtotalItem = (item.cantidad * item.precio).toFixed(2);
+            
+            lista.innerHTML += `
+                <div class="item-row">
+                    <div style="flex: 1;">
+                        <span class="d-block fw-bold" style="font-size: 0.9rem;">${item.nombre}</span>
+                        <small class="text-muted">S/ ${item.precio.toFixed(2)} c/u</small>
+                    </div>
+                    <div class="d-flex align-items-center">
+                        <div class="qty-controls">
+                            <button class="btn-qty" onclick="cambiarCantidad(${item.id}, -1)">-</button>
+                            <span class="fw-bold mx-2">${item.cantidad}</span>
+                            <button class="btn-qty" onclick="cambiarCantidad(${item.id}, 1)">+</button>
+                        </div>
+                        <span class="fw-bold ms-3" style="min-width: 65px; text-align: right;">S/ ${subtotalItem}</span>
+                        <button class="btn-del" onclick="eliminarDelCarrito(${item.id})">✕</button>
+                    </div>
+                </div>`;
+        });
+    }
+
+    function abrirModal() {
+        actualizarListaModal();
+        actualizarCarritoUI();
+        modalCheckout.show();
+    }
+
+    function enviarPedidoFinal() {
+        const n = document.getElementById('cliente-nombre').value.trim();
+        const d = document.getElementById('cliente-direccion').value.trim();
+        const p = document.getElementById('metodo-pago').value;
+        
+        if (!n && !d) {
+            mostrarAlerta("¡Faltan datos!", "Por favor, ingresa tu nombre y dirección.");
+            return;
+        } else if (!n) {
+            mostrarAlerta("¡Falta tu nombre!", "Por favor, dinos quién recibirá el pedido.");
+            return;
+        } else if (!d) {
+            mostrarAlerta("¡Falta la dirección!", "Por favor, indica dónde entregaremos el pedido.");
+            return;
+        }
+
+        let detalle = "";
+        carrito.forEach(x => {
+            const subtotal = (x.cantidad * x.precio).toFixed(2);
+            detalle += `✅ *${x.cantidad}x* ${x.nombre} (S/ ${subtotal})%0A`;
+        });
+
+        const total = carrito.reduce((sum, i) => sum + (i.precio * i.cantidad), 0);
+        
+        const msg = 
+            `*🍽️ NUEVO PEDIDO - MARLON'S KITCHEN*%0A` +
+            `________________________________%0A%0A` +
+            `👤 *Cliente:* ${n}%0A` +
+            `📍 *Dirección:* ${d}%0A` +
+            `💳 *Método de Pago:* ${p}%0A` +
+            `________________________________%0A%0A` +
+            `🛒 *Detalle del Pedido:*%0A${detalle}%0A` +
+            `💰 *TOTAL A PAGAR: S/ ${total.toFixed(2)}*%0A` +
+            `________________________________%0A` +
+            `¡Gracias por preferirnos! 🔥`;
+
+        window.open(`https://wa.me/51979062031?text=${msg}`, '_blank');
+    }
+
+    function mostrarAlerta(titulo, texto) {
+        Swal.fire({
+            title: titulo,
+            text: texto,
+            icon: 'warning',
+            confirmButtonColor: '#ff4757',
+            confirmButtonText: 'Entendido'
+        });
+    }
+
+    renderMenu();
+</script>
 </body>
 </html>
